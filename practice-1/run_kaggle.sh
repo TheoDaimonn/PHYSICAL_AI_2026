@@ -12,7 +12,17 @@ source "$root/activate_panda.sh"
 export PYTHONPATH="$root/course${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 if [[ "$mode" != --eval-only ]]; then
-    "$PANDA_PYTHON" resume_ppo.py 2>&1 | tee -a practice1-train-resumed.log
+    if [[ -f logs/my_first_run/model_1000.pt ]]; then
+        echo "Используется готовый чекпоинт итерации 1000."
+    elif [[ -f logs/my_first_run/model_400.pt ]]; then
+        "$PANDA_PYTHON" resume_ppo.py 2>&1 | tee -a practice1-train-resumed.log
+    elif [[ ! -d logs/my_first_run ]]; then
+        "$PANDA_PYTHON" course/train.py --exp_name my_first_run --max_iters 1001 --num_envs 4096 --seed 1 \
+            2>&1 | tee practice1-train.log
+    else
+        echo "Обнаружен незавершённый прогон без model_400.pt. Сохраните его перед новым обучением." >&2
+        exit 1
+    fi
 fi
 if [[ "$mode" != --train-only ]]; then
     run=logs/my_first_run

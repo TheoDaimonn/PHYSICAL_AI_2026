@@ -8,3 +8,5 @@ PYTHONPATH=course python assess_robustness.py logs/my_first_run/model_1000.pt --
 ```
 
 Скрипт оценки меняет начальное положение куба и шум наблюдений. Для каждого условия сохраняет результаты десяти эпизодов.
+
+В evidence/reference-rollouts.csv — исходные эпизоды из L0ckR/PHYSICAL_AI_2026; в evidence/paired-comparison.csv — независимый пересчёт разностей по одинаковым seed скриптом practice-1/compare_rollouts.py. Столбцы gained и lost показывают, в скольких парных эпизодах изменилась успешность относительно in_domain.
