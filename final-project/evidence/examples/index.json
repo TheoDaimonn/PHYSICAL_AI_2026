@@ -1,0 +1,116 @@
+[
+  {
+    "video": "evidence/examples/baseline-base-60000-60001.mp4",
+    "seed": 60001,
+    "failure": "",
+    "steps": 54,
+    "max_lift_m": 0.08338709335744737,
+    "min_grasp_distance_m": 0.01686108865696647,
+    "min_goal_xy_error_m": 0.012512718384317638,
+    "peak_stable_steps": 8,
+    "final": {
+      "step": 54,
+      "lift_m": 0.008037644244130893,
+      "xy_goal_error_m": 0.012671177740077672,
+      "grasp_distance_m": 0.215867102286499,
+      "upright_cosine": 0.9999999108853785,
+      "min_finger_opening_m": 0.04350802754866115,
+      "stable_steps": 8
+    }
+  },
+  {
+    "video": "evidence/examples/proprio-base-60000-60000.mp4",
+    "seed": 60000,
+    "failure": "",
+    "steps": 52,
+    "max_lift_m": 0.07986568847201009,
+    "min_grasp_distance_m": 0.01786382237081491,
+    "min_goal_xy_error_m": 0.01847143351260486,
+    "peak_stable_steps": 8,
+    "final": {
+      "step": 52,
+      "lift_m": 0.008047325195377653,
+      "xy_goal_error_m": 0.019308328373832003,
+      "grasp_distance_m": 0.22708704073822664,
+      "upright_cosine": 0.9999996474749382,
+      "min_finger_opening_m": 0.04358958392156042,
+      "stable_steps": 8
+    }
+  },
+  {
+    "video": "evidence/examples/proprio-locked_test-0-60000-60000.mp4",
+    "seed": 60000,
+    "failure": "timeout",
+    "steps": 1000,
+    "max_lift_m": 0.1061316293213928,
+    "min_grasp_distance_m": 0.03125893807560373,
+    "min_goal_xy_error_m": 0.002394155195836504,
+    "peak_stable_steps": 0,
+    "final": {
+      "step": 1000,
+      "lift_m": 0.004124915571332377,
+      "xy_goal_error_m": 0.02542004844669818,
+      "grasp_distance_m": 0.46344226440058334,
+      "upright_cosine": 0.00010418588221772218,
+      "min_finger_opening_m": 0.04408981514617624,
+      "stable_steps": 0
+    }
+  },
+  {
+    "video": "evidence/examples/proprio-locked_test-0-60000-60001.mp4",
+    "seed": 60001,
+    "failure": "timeout",
+    "steps": 1000,
+    "max_lift_m": 0.1182023141529685,
+    "min_grasp_distance_m": 0.019863354643343056,
+    "min_goal_xy_error_m": 0.012889407225336364,
+    "peak_stable_steps": 0,
+    "final": {
+      "step": 1000,
+      "lift_m": 0.003995617216565883,
+      "xy_goal_error_m": 0.01620207158665375,
+      "grasp_distance_m": 0.4616657278903788,
+      "upright_cosine": 0.0007663564105995432,
+      "min_finger_opening_m": 0.043881270842755206,
+      "stable_steps": 0
+    }
+  },
+  {
+    "video": "evidence/examples/robust-locked_test-0-60000-60008.mp4",
+    "seed": 60008,
+    "failure": "timeout",
+    "steps": 1000,
+    "max_lift_m": 0.0008539217350231887,
+    "min_grasp_distance_m": 0.04235042125779029,
+    "min_goal_xy_error_m": 0.18868630751590446,
+    "peak_stable_steps": 0,
+    "final": {
+      "step": 1000,
+      "lift_m": -0.005983879176394757,
+      "xy_goal_error_m": 0.22542294020146728,
+      "grasp_distance_m": 0.513094020639064,
+      "upright_cosine": 0.9999999642904818,
+      "min_finger_opening_m": 0.04399654711253339,
+      "stable_steps": 0
+    }
+  },
+  {
+    "video": "evidence/examples/robust-locked_test-0-60000-60043.mp4",
+    "seed": 60043,
+    "failure": "timeout",
+    "steps": 1000,
+    "max_lift_m": 0.09760792189075734,
+    "min_grasp_distance_m": 0.021396634569440326,
+    "min_goal_xy_error_m": 0.0050873014854288506,
+    "peak_stable_steps": 0,
+    "final": {
+      "step": 1000,
+      "lift_m": 0.004433271757136759,
+      "xy_goal_error_m": 0.014037209974115082,
+      "grasp_distance_m": 0.4456034347507073,
+      "upright_cosine": -0.00019838552936125934,
+      "min_finger_opening_m": 0.04394378212073722,
+      "stable_steps": 0
+    }
+  }
+]

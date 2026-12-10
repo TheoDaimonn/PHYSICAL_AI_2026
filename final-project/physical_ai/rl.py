@@ -25,7 +25,7 @@ def sha256(path):
     return h.hexdigest()
 
 
-def load_rl(path, robot, task, **load_kwargs):
+def load_rl(path, robot, task, *, device="cpu", **load_kwargs):
     path = Path(path)
     meta = json.loads(path.with_suffix(".json").read_text())
     if (meta["robot"], meta["task"]) != (robot, task):
@@ -34,7 +34,7 @@ def load_rl(path, robot, task, **load_kwargs):
         raise ValueError("Expected a schema-1 PPO checkpoint")
     if meta["sha256"] != sha256(path):
         raise ValueError("Checkpoint hash mismatch")
-    return PPO.load(path, device="cpu", **load_kwargs), meta
+    return PPO.load(path, device=device, **load_kwargs), meta
 
 
 def transfer_parameters(source, target, source_reference=None):

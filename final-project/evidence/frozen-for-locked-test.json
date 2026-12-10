@@ -1,0 +1,33 @@
+{
+  "time_utc": "2026-12-10T12:39:22.886391+00:00",
+  "models": {
+    "selected-expert": {
+      "path": "runs/ur5e/cup_plate/ppo/stage_015/last.zip",
+      "sha256": "73a199d488cb66e15f0827289bd0157071fa00520de6627e7ffda370b4accac7"
+    },
+    "baseline": {
+      "path": "runs/ur5e/cup_plate/baseline/best.ts",
+      "sha256": "5d73f0b618463a125e36a561364d8cd3f6b7227e3bc8fdc92382893f41f31d17"
+    },
+    "proprio": {
+      "path": "runs/ur5e/cup_plate/proprio/best.ts",
+      "sha256": "9629eb64fa10ec0b47d76e2d44fb38685acd66cad98a6e77b1da84e15a4aa703"
+    },
+    "proprio-25": {
+      "path": "runs/ur5e/cup_plate/proprio-25/best.ts",
+      "sha256": "8ee49380bdd4d026914c7c5cd9fb9f3b86ae5a3e952f061a635a32784021a7e7"
+    },
+    "robust": {
+      "path": "runs/ur5e/cup_plate/robust/best.ts",
+      "sha256": "5e1a855eedd130b3c5df83e0db3ea27bdb570e8d99f2666f1d12d453b3da06c6"
+    },
+    "ppo": {
+      "path": "runs/ur5e/cup_plate/ppo/experts/ur5e/cup_plate/last.zip",
+      "sha256": "6a52c563f9c348eb4c50e8becd6a3997afc54061c76a3dc494ba9737b5447de1"
+    },
+    "ppo-half-budget": {
+      "path": "runs/ur5e/cup_plate/ppo-half-budget/experts/ur5e/cup_plate/last.zip",
+      "sha256": "da900711b58b0c218a0b598a2ce852d46d63028f68ba1163c158a191455854b0"
+    }
+  }
+}

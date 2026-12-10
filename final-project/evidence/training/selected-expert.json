@@ -1,0 +1,6 @@
+{
+  "path": "runs/ur5e/cup_plate/ppo/stage_015/last.zip",
+  "development_successes": 50,
+  "selection_runtime": "CPU, local checkpoint selected on development seeds 50000–50049",
+  "pilot": "4 common development episodes per stage; top candidates evaluated on 50 episodes"
+}

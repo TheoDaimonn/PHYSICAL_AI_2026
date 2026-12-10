@@ -75,7 +75,20 @@ def train_experts():
     candidates = [p / "experts" / target / "last.zip" for p in (normal, alternative)]
     scores = [evaluate("rl", p, "expert-" + p.parents[3].name, 50000) for p in candidates]
     if max(scores) < 40:
-        raise RuntimeError(f"No expert has passed 40/50: {scores}. Development required.")
+        # Late curriculum stages can lose skill on ordinary resets. Screen checkpoints
+        # on development seeds only, then verify the two best on the full development set.
+        pilot = []
+        for checkpoint in sorted(normal.glob("stage_*/last.zip")):
+            stage = checkpoint.parent.name
+            out = RUNS / "evaluation" / f"pilot-{stage}.json"
+            run("evaluate", *COMMON, "--checkpoint", checkpoint, "--kind", "rl",
+                "--episodes", 4, "--seed", 50000, "--out", out)
+            pilot.append((json.loads(out.read_text())["successes"], checkpoint))
+        candidates = [path for _, path in sorted(pilot, key=lambda pair: -pair[0])[:2]]
+        scores = [evaluate("rl", path, "intermediate-" + path.parent.name.removeprefix("stage_"), 50000)
+                  for path in candidates]
+        if max(scores) < 40:
+            raise RuntimeError(f"No PPO checkpoint qualified: {scores}")
     chosen = candidates[scores.index(max(scores))]
     dump(RUNS / "selected-expert.json", {"path":str(chosen.relative_to(ROOT)), "development_successes":scores})
 
@@ -135,11 +148,14 @@ def demonstrations(jobs):
     candidates = [RUNS / v / "experts" / PLAN["robot"] / PLAN["task"] / "last.zip" for v in variants]
     scores = [evaluate("rl", checkpoint, "collection-expert-" + v, 50000)
               for checkpoint,v in zip(candidates, variants)]
-    if max(scores) < 40:
-        raise RuntimeError(f"No candidate passed the collection runtime gate: {scores}")
-    selected = candidates[scores.index(max(scores))]
-    dump(RUNS / "selected-expert.json", {"path":selected.relative_to(ROOT).as_posix(),
-         "development_successes":scores, "selection_runtime":"collection runtime"})
+    selection = json.loads((RUNS / "selected-expert.json").read_text())
+    selected = ROOT / selection["path"]
+    if selected in candidates:
+        selected_score = scores[candidates.index(selected)]
+    else:
+        selected_score = evaluate("rl", selected, "collection-expert-recovery", 50000)
+    if selected_score < 40:
+        raise RuntimeError(f"Selected expert passed only {selected_score}/50 normal episodes.")
     def collect_augmented(split, name, n, seed, attempts):
         files, bank = scene_files(split)
         for scene in files:

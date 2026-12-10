@@ -1,0 +1,19 @@
+{
+  "train": {
+    "episodes": 1000,
+    "frames": 44931,
+    "weights_sha256": "44b95d09139b4b389fb0a46402f312f7f91ca2b4b464095f935470f79c2f529f"
+  },
+  "eval": {
+    "episodes": 200,
+    "frames": 9646,
+    "weights_sha256": "44b95d09139b4b389fb0a46402f312f7f91ca2b4b464095f935470f79c2f529f"
+  },
+  "obs_mode": "proprio",
+  "proprio_encoder_type": "mlp",
+  "frozen_encoder": true,
+  "epochs": 100,
+  "batch_size": 64,
+  "lr": 0.0001,
+  "seed": 42
+}

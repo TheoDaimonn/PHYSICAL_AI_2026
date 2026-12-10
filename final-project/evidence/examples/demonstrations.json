@@ -1,0 +1,39 @@
+[
+  {
+    "split": "train",
+    "episode_index": 0,
+    "seed": 1000,
+    "frames": 87,
+    "parameters": {},
+    "expert_sha256": "73a199d488cb66e15f0827289bd0157071fa00520de6627e7ffda370b4accac7",
+    "video": "evidence/examples/demo-train-1000.mp4"
+  },
+  {
+    "split": "val",
+    "episode_index": 0,
+    "seed": 10000,
+    "frames": 69,
+    "parameters": {},
+    "expert_sha256": "73a199d488cb66e15f0827289bd0157071fa00520de6627e7ffda370b4accac7",
+    "video": "evidence/examples/demo-val-10000.mp4"
+  },
+  {
+    "split": "aug-train",
+    "episode_index": 1,
+    "seed": 20001,
+    "frames": 52,
+    "parameters": {
+      "light": {
+        "key_light": {
+          "diffuse": [
+            0.77,
+            0.77,
+            0.77
+          ]
+        }
+      }
+    },
+    "expert_sha256": "73a199d488cb66e15f0827289bd0157071fa00520de6627e7ffda370b4accac7",
+    "video": "evidence/examples/demo-aug-train-20001.mp4"
+  }
+]

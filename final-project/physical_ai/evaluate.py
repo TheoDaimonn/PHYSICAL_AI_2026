@@ -23,11 +23,11 @@ def wilson_interval(successes, n):
     return [max(0.0, center - radius), min(1.0, center + radius)]
 
 
-def checkpoint_policy(path, kind, robot, task):
+def checkpoint_policy(path, kind, robot, task, device="cpu"):
     if kind == "rl":
         from physical_ai.rl import load_rl
 
-        model, meta = load_rl(path, robot, task)
+        model, meta = load_rl(path, robot, task, device=device)
         return lambda obs: model.predict(obs, deterministic=True)[0], "state", meta
     from physical_ai.bc import load_bc
 
@@ -37,9 +37,9 @@ def checkpoint_policy(path, kind, robot, task):
         meta = json.loads(Path(path).with_suffix(".json").read_text())
         if meta.get("schema") != 1 or meta.get("sha256") != sha256(path):
             raise ValueError("Invalid exported policy metadata/hash")
-        model = torch.jit.load(str(path), map_location="cpu").eval()
+        model = torch.jit.load(str(path), map_location=device).eval()
     else:
-        model, meta = load_bc(path)
+        model, meta = load_bc(path, device=device)
     if (meta["robot"], meta["task"]) != (robot, task):
         raise ValueError("Checkpoint robot/task mismatch")
     torch.set_num_threads(1)
@@ -54,7 +54,7 @@ def checkpoint_policy(path, kind, robot, task):
                 / 255
             )
             prop = torch.from_numpy(obs["proprio"]).unsqueeze(0)
-            return model(rgb, prop).squeeze(0).numpy()
+            return model(rgb.to(device), prop.to(device)).squeeze(0).cpu().numpy()
 
     if hasattr(model, "reset"):
         predict.reset = model.reset
@@ -179,9 +179,10 @@ def main():
     p.add_argument("--parameters")
     p.add_argument("--video-dir")
     p.add_argument("--resume", action="store_true", help="Persist completed episodes beside the output.")
+    p.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     a = p.parse_args()
     params = json.loads(Path(a.parameters).read_text()) if a.parameters else None
-    policy, obs, meta = checkpoint_policy(a.checkpoint, a.kind, a.robot, a.task)
+    policy, obs, meta = checkpoint_policy(a.checkpoint, a.kind, a.robot, a.task, a.device)
     seeds = list(range(a.seed, a.seed + a.episodes))
     if not seeds:
         p.error("--episodes must be positive")
@@ -197,6 +198,8 @@ def main():
             seeds=seeds, kind=a.kind, checkpoint_sha256=meta["sha256"],
             runtime_provenance=RUNTIME_PROVENANCE,
         )
+        if a.device == "cuda":
+            settings["inference_device"] = torch.cuda.get_device_name()
         if resume_path.exists():
             saved = json.loads(resume_path.read_text())
             rows = saved["episodes"]
@@ -228,6 +231,7 @@ def main():
     if a.resume:
         result = summarize(a.robot, a.task, params, a.max_steps, rows)
     result.update(checkpoint=str(a.checkpoint), kind=a.kind, checkpoint_sha256=meta["sha256"])
+    result["inference_device"] = torch.cuda.get_device_name() if a.device == "cuda" else "cpu"
     save_result(result, a.out)
     if a.resume:
         resume_path.unlink(missing_ok=True)
