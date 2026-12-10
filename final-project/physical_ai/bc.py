@@ -112,6 +112,8 @@ def train(
     seed=0,
     device="cpu",
     image_augmentation=False,
+    max_train_episodes=None,
+    decoded_cache_gib=0,
 ):
     if epochs < 1:
         raise ValueError("epochs must be positive")
@@ -119,8 +121,19 @@ def train(
     torch.manual_seed(seed)
     np.random.seed(seed)
     random.seed(seed)
-    training, validation = EpisodeDataset(train_dir), EpisodeDataset(val_dir)
+    training = EpisodeDataset(train_dir, max_episodes=max_train_episodes)
+    validation = EpisodeDataset(val_dir)
     check_disjoint(training, validation)
+    if decoded_cache_gib > 0:
+        # Cache the original decoded float32 tensors. This changes neither the
+        # examples nor their sampling order between epochs.
+        n_values = 3 * 84 * 84 + training.proprio_dim + 4
+        estimated_bytes = 4 * n_values * (len(training) + len(validation))
+        import psutil
+        available = min(decoded_cache_gib * 1024**3, psutil.virtual_memory().available * 0.6)
+        if estimated_bytes <= available:
+            training.decoded_episodes = {}
+            validation.decoded_episodes = {}
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     if (out / "last.pt").exists():
@@ -182,7 +195,9 @@ def train(
     )
     (out / "config.json").write_text(
         json.dumps(
-            dict(meta, epochs=epochs, batch_size=batch_size, lr=lr, device=device),
+            dict(meta, epochs=epochs, batch_size=batch_size, lr=lr, device=device,
+                 decoded_cache_gib=decoded_cache_gib,
+                 decoded_cache_enabled=training.decoded_episodes is not None),
             indent=2,
         )
     )
@@ -244,6 +259,9 @@ def main():
     p.add_argument("--device", default="cpu")
     p.add_argument("--use-proprio", action="store_true")
     p.add_argument("--image-augmentation", action="store_true")
+    p.add_argument("--max-train-episodes", type=int, help="Train on the first N complete training episodes.")
+    p.add_argument("--decoded-cache-gib", type=float, default=0,
+                   help="Keep decoded episodes in RAM if they fit within this budget.")
     print(json.dumps(train(**vars(p.parse_args())), indent=2))
 
 

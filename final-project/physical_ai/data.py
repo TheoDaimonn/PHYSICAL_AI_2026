@@ -15,12 +15,12 @@ def episode_key(meta):
     )
 
 
-def EpisodeDataset(directory):
+def EpisodeDataset(directory, max_episodes=None):
     if not (Path(directory) / "meta/info.json").is_file():
         raise ValueError(f"Expected a LeRobot v3 dataset directory: {directory}")
     from physical_ai.lerobot_data import LeRobotEpisodeDataset
 
-    return LeRobotEpisodeDataset(directory)
+    return LeRobotEpisodeDataset(directory, max_episodes=max_episodes)
 
 
 def check_disjoint(train, validation):

@@ -7,3 +7,5 @@ python -m pytest -q
 python scripts/train_comparison.py --help
 python scripts/evaluate_comparison.py --help
 ```
+
+Локально прошли все 6 тестов инференса.

@@ -91,7 +91,7 @@ class LeRobotWriter:
 class LeRobotEpisodeDataset(Dataset):
     """Load the official format; cache one decoded episode for shuffled BC batches."""
 
-    def __init__(self, directory):
+    def __init__(self, directory, max_episodes=None):
         from physical_ai.data import episode_key
 
         self.root = Path(directory)
@@ -125,8 +125,14 @@ class LeRobotEpisodeDataset(Dataset):
             raise ValueError("Episode provenance count mismatch")
         if len({episode_key(m) for m in self.metadata}) != len(self.metadata):
             raise ValueError("Duplicate episode resets")
+        if max_episodes is not None:
+            if not 1 <= max_episodes <= len(self.metadata):
+                raise ValueError("Requested number of training episodes is outside the dataset")
+            self.metadata = self.metadata[:max_episodes]
+            self.offsets = self.offsets[:max_episodes + 1]
         self._table = self.dataset.hf_dataset.with_format("numpy")
         self._cache_index = None
+        self.decoded_episodes = None
 
     def __len__(self):
         return self.offsets[-1]
@@ -139,6 +145,9 @@ class LeRobotEpisodeDataset(Dataset):
         if index < 0 or index >= len(self):
             raise IndexError(index)
         ep = bisect_right(self.offsets, index) - 1
+        if self.decoded_episodes is not None and ep in self.decoded_episodes:
+            i = index - self.offsets[ep]
+            return tuple(x[i].clone() for x in self.decoded_episodes[ep])
         if self._cache_index != ep:
             start, end = self.offsets[ep : ep + 2]
             rows = self._table[start:end]
@@ -159,5 +168,7 @@ class LeRobotEpisodeDataset(Dataset):
                 raise ValueError("Invalid finite contract")
             self._cache = frames, torch.from_numpy(prop), torch.from_numpy(actions)
             self._cache_index = ep
+            if self.decoded_episodes is not None:
+                self.decoded_episodes[ep] = self._cache
         i = index - self.offsets[ep]
         return tuple(x[i].clone() for x in self._cache)

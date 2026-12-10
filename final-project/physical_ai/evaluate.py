@@ -4,6 +4,8 @@ import argparse
 import csv
 import json
 import math
+import os
+import time
 from pathlib import Path
 import numpy as np
 import torch
@@ -68,6 +70,7 @@ def evaluate(
     parameters=None,
     max_steps=1000,
     video_dir=None,
+    on_episode=None,
 ):
     seeds = list(seeds)
     if not seeds or len(set(seeds)) != len(seeds):
@@ -122,6 +125,12 @@ def evaluate(
                 dest = Path(video_dir)
                 dest.mkdir(parents=True, exist_ok=True)
                 imageio.mimsave(dest / f"{robot}_{task}_{seed}.mp4", frames, fps=20)
+            if on_episode is not None:
+                on_episode(rows[-1])
+    return summarize(robot, task, parameters, max_steps, rows)
+
+
+def summarize(robot, task, parameters, max_steps, rows):
     successes = sum(r["success"] for r in rows)
     by_goal_slot = {}
     for slot in sorted({row["goal_slot"] for row in rows}):
@@ -148,11 +157,15 @@ def evaluate(
 def save_result(result, path):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(result, indent=2))
-    with path.with_suffix(".csv").open("w") as f:
+    temporary_csv = path.with_suffix(".csv.tmp")
+    with temporary_csv.open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=list(result["episodes"][0]))
         writer.writeheader()
         writer.writerows(result["episodes"])
+    temporary_csv.replace(path.with_suffix(".csv"))
+    temporary_json = path.with_suffix(".json.tmp")
+    temporary_json.write_text(json.dumps(result, indent=2))
+    temporary_json.replace(path)
 
 
 def main():
@@ -165,23 +178,59 @@ def main():
     p.add_argument("--max-steps", type=int, default=1000)
     p.add_argument("--parameters")
     p.add_argument("--video-dir")
+    p.add_argument("--resume", action="store_true", help="Persist completed episodes beside the output.")
     a = p.parse_args()
     params = json.loads(Path(a.parameters).read_text()) if a.parameters else None
     policy, obs, meta = checkpoint_policy(a.checkpoint, a.kind, a.robot, a.task)
-    result = evaluate(
-        a.robot,
-        a.task,
-        policy,
-        obs,
-        range(a.seed, a.seed + a.episodes),
-        params,
-        a.max_steps,
-        a.video_dir,
-    )
-    result["checkpoint"] = str(a.checkpoint)
-    result["kind"] = a.kind
-    result["checkpoint_sha256"] = meta["sha256"]
+    seeds = list(range(a.seed, a.seed + a.episodes))
+    if not seeds:
+        p.error("--episodes must be positive")
+    rows = []
+    persist = None
+    deadline = None
+    if a.resume:
+        if a.video_dir:
+            p.error("--resume is for metrics without video recording")
+        resume_path = Path(a.out).with_suffix(".progress.json")
+        settings = dict(
+            robot=a.robot, task=a.task, parameters=params, max_steps=a.max_steps,
+            seeds=seeds, kind=a.kind, checkpoint_sha256=meta["sha256"],
+            runtime_provenance=RUNTIME_PROVENANCE,
+        )
+        if resume_path.exists():
+            saved = json.loads(resume_path.read_text())
+            rows = saved["episodes"]
+            if saved["settings"] != settings or [row["seed"] for row in rows] != seeds[:len(rows)]:
+                raise ValueError(f"Incompatible evaluation progress: {resume_path}")
+        if stop_at := os.environ.get("PHYSICAL_AI_EVAL_STOP_AT"):
+            deadline = float(stop_at)
+        resume_path.parent.mkdir(parents=True, exist_ok=True)
+
+        def persist(row):
+            rows.append(row)
+            temporary = resume_path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(dict(settings=settings, episodes=rows)))
+            temporary.replace(resume_path)
+            if len(rows) == 1 or len(rows) % 5 == 0:
+                print(f"{Path(a.out).stem}: {len(rows)}/{len(seeds)} episodes", flush=True)
+            if deadline is not None and time.time() >= deadline and len(rows) < len(seeds):
+                raise SystemExit(75)
+
+        if len(rows) < len(seeds) and deadline is not None and time.time() >= deadline:
+            raise SystemExit(75)
+
+    pending = seeds[len(rows):]
+    if pending:
+        result = evaluate(
+            a.robot, a.task, policy, obs, pending, params, a.max_steps, a.video_dir,
+            on_episode=persist,
+        )
+    if a.resume:
+        result = summarize(a.robot, a.task, params, a.max_steps, rows)
+    result.update(checkpoint=str(a.checkpoint), kind=a.kind, checkpoint_sha256=meta["sha256"])
     save_result(result, a.out)
+    if a.resume:
+        resume_path.unlink(missing_ok=True)
     print(json.dumps({k: v for k, v in result.items() if k != "episodes"}, indent=2))
 
 

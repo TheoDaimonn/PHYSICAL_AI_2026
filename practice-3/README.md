@@ -14,3 +14,5 @@ python inference.py --checkpoint logs/rgb/checkpoints/best.pt --model bc --episo
 ```
 
 Локальная проверка среды, записи датасета, шага обучения и инференса прошла 10 тестов.
+
+В локальной оценке выданный RL-эксперт доставил куб в 48 из 50 эпизодов (seed 999, 96%). Журнал — в evidence/rl-seed999.txt.
