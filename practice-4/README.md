@@ -9,3 +9,5 @@ python scripts/evaluate_comparison.py --help
 ```
 
 Локально прошли все 6 тестов инференса.
+
+Локальная проверка контрольного чекпоинта models/1k/proprio_mlp/best.pt дала 1/50 успешных переносов. Траектории начинались с общей последовательности seed 999. Поэпизодные исходы — в evidence/reference-proprio-1k-seed999.csv.

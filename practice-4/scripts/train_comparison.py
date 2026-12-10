@@ -4,6 +4,8 @@ from pathlib import Path
 import subprocess
 import sys
 
+import torch
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -20,7 +22,9 @@ def main():
         command = [sys.executable, "-u", str(script), "train", "--mode", mode, "--encoder", encoder,
                    "--train-cache", str(args.train_cache), "--eval-cache", str(args.eval_cache),
                    "--weights", str(args.weights), "--out", str(target), "--epochs", str(args.epochs),
-                   "--cuda-graph"]
+                   ]
+        if torch.cuda.is_available():
+            command.append("--cuda-graph")
         subprocess.run(command, check=True)
 
 
